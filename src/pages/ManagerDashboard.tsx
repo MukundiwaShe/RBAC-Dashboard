@@ -1,19 +1,59 @@
+import { useState, useEffect } from 'react';
 import { Navbar } from '@/components/Navbar';
 import { StatCard } from '@/components/StatCard';
 import { Users, TrendingUp, FileText, CheckCircle } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
-import { mockUsers } from '@/contexts/AuthContext';
-import { useAuth } from '@/contexts/AuthContext';
+import { useAuth, User } from '@/contexts/AuthContext';
+import { supabase } from '@/integrations/supabase/client';
+import { useToast } from '@/hooks/use-toast';
 
 const ManagerDashboard = () => {
   const { user } = useAuth();
-  
-  // Filter team members based on the manager's team
-  const teamMembers = mockUsers.filter(
-    u => u.teamId === user?.teamId && u.role === 'user'
-  );
+  const [teamMembers, setTeamMembers] = useState<User[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const { toast } = useToast();
+
+  useEffect(() => {
+    if (user?.teamId) {
+      fetchTeamMembers();
+    } else {
+      setIsLoading(false);
+    }
+  }, [user?.teamId]);
+
+  const fetchTeamMembers = async () => {
+    try {
+      const { data, error } = await supabase
+        .from('profiles')
+        .select('*')
+        .eq('team_id', user?.teamId)
+        .eq('role', 'user');
+
+      if (error) throw error;
+
+      if (data) {
+        setTeamMembers(data.map(profile => ({
+          id: profile.id,
+          username: profile.username,
+          email: profile.email,
+          role: profile.role as any,
+          fullName: profile.full_name,
+          department: profile.department || undefined,
+          teamId: profile.team_id || undefined,
+        })));
+      }
+    } catch (error: any) {
+      toast({
+        title: "Error",
+        description: "Failed to load team members: " + error.message,
+        variant: "destructive",
+      });
+    } finally {
+      setIsLoading(false);
+    }
+  };
 
   const teamReports = [
     { id: 1, title: 'Q1 Sales Report', status: 'Completed', date: '2025-01-15' },
@@ -79,16 +119,29 @@ const ManagerDashboard = () => {
               </CardDescription>
             </CardHeader>
             <CardContent>
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Name</TableHead>
-                    <TableHead>Email</TableHead>
-                    <TableHead>Status</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {teamMembers.map((member) => (
+              {isLoading ? (
+                <div className="text-center py-8">
+                  <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto"></div>
+                  <p className="text-muted-foreground mt-2">Loading team members...</p>
+                </div>
+              ) : (
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Name</TableHead>
+                      <TableHead>Email</TableHead>
+                      <TableHead>Status</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {teamMembers.length === 0 ? (
+                      <TableRow>
+                        <TableCell colSpan={3} className="text-center text-muted-foreground">
+                          No team members found
+                        </TableCell>
+                      </TableRow>
+                    ) : (
+                      teamMembers.map((member) => (
                     <TableRow key={member.id}>
                       <TableCell className="font-medium">{member.fullName}</TableCell>
                       <TableCell>{member.email}</TableCell>
@@ -96,9 +149,11 @@ const ManagerDashboard = () => {
                         <Badge variant="default">Active</Badge>
                       </TableCell>
                     </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
+                      ))
+                    )}
+                  </TableBody>
+                </Table>
+              )}
             </CardContent>
           </Card>
 
