@@ -20,19 +20,30 @@ const AdminDashboard = () => {
 
   const fetchUsers = async () => {
     try {
-      const { data, error } = await supabase
+      // Fetch profiles with their roles from user_roles table
+      const { data: profiles, error: profileError } = await supabase
         .from('profiles')
         .select('*')
         .order('full_name');
 
-      if (error) throw error;
+      if (profileError) throw profileError;
 
-      if (data) {
-        setUsers(data.map(profile => ({
+      if (profiles) {
+        // Fetch roles for all users
+        const { data: roles, error: roleError } = await supabase
+          .from('user_roles')
+          .select('user_id, role');
+
+        if (roleError) throw roleError;
+
+        // Map roles to profiles
+        const roleMap = new Map(roles?.map(r => [r.user_id, r.role]));
+        
+        setUsers(profiles.map(profile => ({
           id: profile.id,
           username: profile.username,
           email: profile.email,
-          role: profile.role as UserRole,
+          role: (roleMap.get(profile.id) || 'user') as UserRole,
           fullName: profile.full_name,
           department: profile.department || undefined,
           teamId: profile.team_id || undefined,
@@ -51,12 +62,20 @@ const AdminDashboard = () => {
 
   const handleRoleChange = async (userId: string, newRole: UserRole) => {
     try {
-      const { error } = await supabase
-        .from('profiles')
-        .update({ role: newRole })
-        .eq('id', userId);
+      // Delete old role
+      const { error: deleteError } = await supabase
+        .from('user_roles')
+        .delete()
+        .eq('user_id', userId);
 
-      if (error) throw error;
+      if (deleteError) throw deleteError;
+
+      // Insert new role
+      const { error: insertError } = await supabase
+        .from('user_roles')
+        .insert({ user_id: userId, role: newRole });
+
+      if (insertError) throw insertError;
 
       setUsers(prevUsers =>
         prevUsers.map(user =>

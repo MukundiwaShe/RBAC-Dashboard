@@ -28,9 +28,7 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
   }
 
   if (allowedRoles && user && !allowedRoles.includes(user.role)) {
-    // Redirect to appropriate dashboard based on user role
-    const redirectPath = `/${user.role}-dashboard`;
-    return <Navigate to={redirectPath} replace />;
+    return <Navigate to="/access-denied" replace />;
   }
 
   return <>{children}</>;

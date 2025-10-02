@@ -61,23 +61,33 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
 
   const fetchUserProfile = async (userId: string) => {
     try {
-      const { data, error } = await supabase
+      // Fetch profile data
+      const { data: profileData, error: profileError } = await supabase
         .from('profiles')
         .select('*')
         .eq('id', userId)
         .maybeSingle();
 
-      if (error) throw error;
+      if (profileError) throw profileError;
 
-      if (data) {
+      // Fetch user role from user_roles table
+      const { data: roleData, error: roleError } = await supabase
+        .from('user_roles')
+        .select('role')
+        .eq('user_id', userId)
+        .maybeSingle();
+
+      if (roleError) throw roleError;
+
+      if (profileData && roleData) {
         setUser({
-          id: data.id,
-          username: data.username,
-          email: data.email,
-          role: data.role as UserRole,
-          fullName: data.full_name,
-          department: data.department || undefined,
-          teamId: data.team_id || undefined,
+          id: profileData.id,
+          username: profileData.username,
+          email: profileData.email,
+          role: roleData.role as UserRole,
+          fullName: profileData.full_name,
+          department: profileData.department || undefined,
+          teamId: profileData.team_id || undefined,
         });
       }
     } catch (error) {
