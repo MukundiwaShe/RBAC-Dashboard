@@ -1,7 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Navbar } from '@/components/Navbar';
 import { StatCard } from '@/components/StatCard';
-import { Users, Shield, Activity, UserCheck } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -103,26 +102,22 @@ const AdminDashboard = () => {
           <StatCard
             title="Total Users"
             value={users.length}
-            icon={Users}
             description="Active system users"
             trend="+2 this month"
           />
           <StatCard
             title="Administrators"
             value={users.filter(u => u.role === 'admin').length}
-            icon={Shield}
             description="Full access users"
           />
           <StatCard
             title="Managers"
             value={users.filter(u => u.role === 'manager').length}
-            icon={UserCheck}
             description="Team managers"
           />
           <StatCard
             title="Regular Users"
             value={users.filter(u => u.role === 'user').length}
-            icon={Activity}
             description="Standard access"
           />
         </div>

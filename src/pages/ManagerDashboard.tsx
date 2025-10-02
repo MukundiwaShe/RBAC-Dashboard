@@ -1,7 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Navbar } from '@/components/Navbar';
 import { StatCard } from '@/components/StatCard';
-import { Users, TrendingUp, FileText, CheckCircle } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
@@ -86,25 +85,21 @@ const ManagerDashboard = () => {
           <StatCard
             title="Team Members"
             value={teamMembers.length}
-            icon={Users}
             description="Active team members"
           />
           <StatCard
             title="Reports"
             value={teamReports.length}
-            icon={FileText}
             description="Total reports"
           />
           <StatCard
             title="Completed"
             value={teamReports.filter(r => r.status === 'Completed').length}
-            icon={CheckCircle}
             description="Completed tasks"
           />
           <StatCard
             title="Performance"
             value="94%"
-            icon={TrendingUp}
             description="Team performance"
             trend="+5% vs last month"
           />

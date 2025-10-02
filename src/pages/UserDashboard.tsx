@@ -1,6 +1,5 @@
 import { Navbar } from '@/components/Navbar';
 import { StatCard } from '@/components/StatCard';
-import { User, Mail, Building, Calendar } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { useAuth } from '@/contexts/AuthContext';
 import { Separator } from '@/components/ui/separator';
@@ -28,25 +27,21 @@ const UserDashboard = () => {
           <StatCard
             title="Account Status"
             value="Active"
-            icon={User}
             description="Your account is active"
           />
           <StatCard
             title="Department"
             value={user?.department?.split(' ')[0] || 'N/A'}
-            icon={Building}
             description={user?.department || 'Not assigned'}
           />
           <StatCard
             title="Messages"
             value={3}
-            icon={Mail}
             description="Unread messages"
           />
           <StatCard
             title="Member Since"
             value="2024"
-            icon={Calendar}
             description="Account created"
           />
         </div>
